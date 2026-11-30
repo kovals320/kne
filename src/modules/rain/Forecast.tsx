@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { Card } from "@/modules/rain/ui";
+import { getAccuracy } from "@/modules/rain/accuracy";
 import { formatMm } from "@/modules/rain/seasons";
 import { getForecast, type ForecastDay, type Verdict } from "@/modules/rain/forecast";
 
@@ -61,7 +63,8 @@ function Blocks({ d }: { d: ForecastDay }) {
 }
 
 export async function Forecast() {
-  const f = await getForecast();
+  const [f, acc] = await Promise.all([getForecast(), getAccuracy()]);
+  const best = acc?.models[0]?.id;
   if (!f) {
     return (
       <Card>
@@ -101,7 +104,10 @@ export async function Forecast() {
         <ul className="mt-1 divide-y divide-line">
           {today.models.map((m) => (
             <li key={m.id} className="flex items-center justify-between py-2">
-              <span>{m.name}</span>
+              <span>
+                {m.name}
+                {m.id === best && <span className="ms-2 rounded-full bg-rain px-2 py-0.5 text-xs font-semibold text-white">הכי מדויק אצלנו</span>}
+              </span>
               <span className="tabular-nums font-semibold text-teal">
                 {m.mm === null ? "אין נתונים" : `${formatMm(m.mm)} מ"מ`}
                 {m.prob !== null && <span className="ms-2 text-sm font-normal text-muted">({m.prob}%)</span>}
@@ -109,6 +115,9 @@ export async function Forecast() {
             </li>
           ))}
         </ul>
+        <Link href="/rain/models" className="mb-1 mt-1 inline-block text-rain underline-offset-4 hover:underline">
+          איזה מודל הכי מדויק בניר אליהו?
+        </Link>
       </details>
 
       {next.length > 0 && (

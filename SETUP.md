@@ -158,8 +158,13 @@ phone tab bar (`Frame.tsx`, `single`); both come back by themselves when a secon
 `rain-forecast`). A model "forecasts rain" at ≥ 1 mm/day; verdict: ≥ 60% of models → צפוי גשם, ≥ 30% → ייתכן,
 any ≥ 0.2 mm → סיכוי נמוך, else לא צפוי. Amount = median of the models (and their spread). Today also shows 3-hour
 blocks (median). `Forecast.tsx` = the card; `/api/rain/forecast` = the same data as JSON for checking.
-Local test: `RAIN_FORECAST_FIXTURE=…json` (an Open-Meteo multi-model answer). Idea for later: Open-Meteo's
-historical-forecast API keeps old model runs, so each model's accuracy can be scored against `rain_daily`.
+Local test: `RAIN_FORECAST_FIXTURE=…json` (an Open-Meteo multi-model answer).
+**Model accuracy** (`/rain/models`, linked from the card; best model marked "הכי מדויק אצלנו"): `accuracy.ts` takes
+each model's short-range forecasts from Open-Meteo's historical-forecast API (from 2024-01-01) and scores them against
+`rain_daily` (a date with no row = dry) on Sep–May days, rain day = ≥ 1 mm. Score = hits / (hits + misses + false
+alarms); also % of rain days detected, false alarms, mean mm error on rain days. The gauge's day window (calendar day
+or 08:00–08:00) is chosen by best fit. Recomputed daily (`unstable_cache`, tag `rain-accuracy`; failures aren't
+cached). `/api/rain/accuracy` = the same as JSON.
 Same day: Next.js updated 16.4.3 → 16.4.6 (security fix flagged by the build).
 
 ## 7. Gotchas (shared with the other apps)
