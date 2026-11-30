@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { Forecast } from "@/modules/rain/Forecast";
 import { Card, DropIcon, Page } from "@/modules/rain/ui";
 import { Hero } from "@/modules/rain/Hero";
 import { getDays } from "@/modules/rain/data";
@@ -64,6 +66,10 @@ export default async function Home() {
         averageToDate={avgToDate}
         averageSeason={sum.average}
       />
+
+      <Suspense fallback={<Card className="h-40 animate-pulse">{null}</Card>}>
+        <Forecast />
+      </Suspense>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Stat

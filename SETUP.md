@@ -152,6 +152,16 @@ answers 404 for `/api/media/…`. Code, tables, env vars and data are untouched;
 While only one section is open, `/` opens it directly (`src/proxy.ts`) and the frame drops the desktop menu and the
 phone tab bar (`Frame.tsx`, `single`); both come back by themselves when a second section is switched on.
 
+**2026-11-30: rain forecast** (Dor's idea): card "תחזית להיום" on the rain home page, under the hero.
+`src/modules/rain/forecast.ts` asks Open-Meteo (free, no key, CC BY 4.0, credited in the card) for 5 models at once
+(ECMWF IFS 0.25, GFS, ICON, Météo-France, UK Met Office) at 32.1967, 34.9498, today + 3 days, cached 1 hour (tag
+`rain-forecast`). A model "forecasts rain" at ≥ 1 mm/day; verdict: ≥ 60% of models → צפוי גשם, ≥ 30% → ייתכן,
+any ≥ 0.2 mm → סיכוי נמוך, else לא צפוי. Amount = median of the models (and their spread). Today also shows 3-hour
+blocks (median). `Forecast.tsx` = the card; `/api/rain/forecast` = the same data as JSON for checking.
+Local test: `RAIN_FORECAST_FIXTURE=…json` (an Open-Meteo multi-model answer). Idea for later: Open-Meteo's
+historical-forecast API keeps old model runs, so each model's accuracy can be scored against `rain_daily`.
+Same day: Next.js updated 16.4.3 → 16.4.6 (security fix flagged by the build).
+
 ## 7. Gotchas (shared with the other apps)
 
 - Supabase `home` prefixes in use: `home_`, `sport_`, `sec_`, `shirim3_`, `media_`, `kmedia_`, `rain_`, `rnb_`, `kne_`.
