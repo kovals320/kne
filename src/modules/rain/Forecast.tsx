@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Card } from "@/modules/rain/ui";
 import { getAccuracy } from "@/modules/rain/accuracy";
 import { formatMm } from "@/modules/rain/seasons";
-import { DEFAULT_CARD, getForecast, type ForecastDay, type Verdict } from "@/modules/rain/forecast";
+import { DEFAULT_CARD, MODELS, getForecast, type ForecastDay, type Verdict } from "@/modules/rain/forecast";
 
 const WEEKDAYS = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
 const weekday = (date: string) =>
@@ -83,7 +83,9 @@ export async function Forecast() {
     <Card>
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-lg font-bold">תחזית להיום</h2>
-        <span className="text-sm text-muted">לפי {today.counted} המודלים המדויקים אצלנו</span>
+        <span className="text-sm text-muted">
+          לפי {today.counted} המודלים המדויקים אצלנו{acc ? ` (מתוך ${MODELS.length})` : ""}
+        </span>
       </div>
 
       <p className={`mt-2 text-3xl font-bold ${v.tone}`}>{v.text}</p>
