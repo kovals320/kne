@@ -1,6 +1,9 @@
-import { getForecast } from "@/modules/rain/forecast";
+import { getAccuracy } from "@/modules/rain/accuracy";
+import { CARD_SIZE, DEFAULT_CARD, getForecast } from "@/modules/rain/forecast";
 
-// The forecast as the rain page sees it (for checking; cached an hour like the page).
+// The forecast exactly as the card shows it: the top models of the ranking (for checking; cached an hour).
 export async function GET() {
-  return Response.json(await getForecast());
+  const acc = await getAccuracy();
+  const ids = acc ? acc.models.slice(0, CARD_SIZE).map((m) => m.id) : DEFAULT_CARD;
+  return Response.json(await getForecast(ids));
 }
