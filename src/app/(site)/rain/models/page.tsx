@@ -2,12 +2,16 @@ import Link from "next/link";
 import { Card, Page } from "@/modules/rain/ui";
 import { getAccuracy } from "@/modules/rain/accuracy";
 import { formatDate, formatMm } from "@/modules/rain/seasons";
-import { CARD_SIZE } from "@/modules/rain/forecast";
+import { CARD_SIZE, getForecast } from "@/modules/rain/forecast";
 
 export const metadata = { title: "איזה מודל הכי מדויק – משקעים" };
 
 export default async function ModelsPage() {
   const acc = await getAccuracy();
+  // Which models the daily card uses right now (the best ones that currently have a forecast).
+  const f = acc ? await getForecast(acc.models.map((m) => m.id)) : null;
+  const inCard = new Set(f?.days[0]?.models.map((m) => m.id) ?? []);
+  const available = new Set(f?.available ?? []);
 
   return (
     <Page active="/rain/models">
@@ -36,11 +40,15 @@ export default async function ModelsPage() {
                 <h3 className="text-xl font-bold">
                   {i + 1}. {m.name}
                 </h3>
-                {i === 0 ? (
-                  <span className="shrink-0 rounded-full bg-rain px-3 py-1 text-sm font-semibold text-white">הכי מדויק</span>
-                ) : i < CARD_SIZE ? (
-                  <span className="shrink-0 rounded-full bg-sky px-3 py-1 text-sm font-semibold text-rain-deep">בתחזית היומית</span>
-                ) : null}
+                <span className="flex shrink-0 flex-wrap justify-end gap-1.5">
+                  {i === 0 && <span className="rounded-full bg-rain px-3 py-1 text-sm font-semibold text-white">הכי מדויק</span>}
+                  {inCard.has(m.id) && (
+                    <span className="rounded-full bg-sky px-3 py-1 text-sm font-semibold text-rain-deep">בתחזית היומית</span>
+                  )}
+                  {f && !available.has(m.id) && (
+                    <span className="rounded-full bg-line px-3 py-1 text-sm font-semibold text-muted">אין לו תחזית כרגע</span>
+                  )}
+                </span>
               </div>
               <p className="mt-2 text-4xl font-bold tabular-nums text-rain-deep">{m.score}%</p>
               <p className="text-muted">ציון דיוק · נבדק על {m.days} ימים</p>
@@ -68,7 +76,8 @@ export default async function ModelsPage() {
           <Card>
             <h3 className="text-lg font-bold">איך זה עובד</h3>
             <p className="mt-1">
-              {CARD_SIZE} המודלים המובילים בדירוג הם אלה שקובעים את התחזית היומית בעמוד הראשי, והדירוג מתעדכן כל יום. מודלים
+              {CARD_SIZE} המודלים המובילים בדירוג שיש להם תחזית כרגע הם אלה שקובעים את התחזית היומית בעמוד הראשי, והדירוג
+              מתעדכן כל יום. מודלים
               חדשים יותר (כמו מודלי ה-AI) נבדקו על פחות ימים, כי הארכיון שלהם מתחיל מאוחר יותר.
             </p>
             <h3 className="mt-3 text-lg font-bold">איך מחושב ציון הדיוק</h3>

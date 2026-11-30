@@ -40,7 +40,7 @@ export type ForecastDay = {
   verdict: Verdict;
   blocks: { from: number; mm: number }[]; // 3-hour blocks (median across models), today only
 };
-export type Forecast = { days: ForecastDay[]; updated: string };
+export type Forecast = { days: ForecastDay[]; updated: string; available: string[] }; // available = models with a forecast now
 
 const URL_ =
   "https://api.open-meteo.com/v1/forecast" +
@@ -75,8 +75,14 @@ type Raw = {
 const series = (block: Raw["daily"], v: string, model: string) =>
   (block?.[`${v}_${model}`] as (number | null)[] | undefined) ?? undefined;
 
+// ids = models in order of preference (the ranking); the first CARD_SIZE that have a forecast right now are used.
 export function shape(raw: Raw, ids: string[] = DEFAULT_CARD): Forecast {
-  const chosen = ids.map((id) => MODELS.find((m) => m.id === id)).filter((m): m is (typeof MODELS)[number] => !!m);
+  const hasData = (id: string) =>
+    (series(raw.daily, "precipitation_sum", id) ?? []).some((v) => typeof v === "number");
+  const chosen = ids
+    .map((id) => MODELS.find((m) => m.id === id))
+    .filter((m): m is (typeof MODELS)[number] => !!m && hasData(m.id))
+    .slice(0, CARD_SIZE);
   const dates = (raw.daily?.time as string[] | undefined) ?? [];
   const hours = (raw.hourly?.time as string[] | undefined) ?? [];
 
@@ -126,7 +132,7 @@ export function shape(raw: Raw, ids: string[] = DEFAULT_CARD): Forecast {
     };
   });
 
-  return { days, updated: new Date().toISOString() };
+  return { days, updated: new Date().toISOString(), available: MODELS.map((m) => m.id).filter(hasData) };
 }
 
 export async function getForecast(ids: string[] = DEFAULT_CARD): Promise<Forecast | null> {

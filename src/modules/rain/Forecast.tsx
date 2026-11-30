@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Card } from "@/modules/rain/ui";
 import { getAccuracy } from "@/modules/rain/accuracy";
 import { formatMm } from "@/modules/rain/seasons";
-import { CARD_SIZE, DEFAULT_CARD, getForecast, type ForecastDay, type Verdict } from "@/modules/rain/forecast";
+import { DEFAULT_CARD, getForecast, type ForecastDay, type Verdict } from "@/modules/rain/forecast";
 
 const WEEKDAYS = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
 const weekday = (date: string) =>
@@ -65,7 +65,7 @@ function Blocks({ d }: { d: ForecastDay }) {
 export async function Forecast() {
   // The models that forecast rain best in Nir Eliyahu (from the ranking); the default five until it's available.
   const acc = await getAccuracy();
-  const ids = acc ? acc.models.slice(0, CARD_SIZE).map((m) => m.id) : DEFAULT_CARD;
+  const ids = acc ? acc.models.map((m) => m.id) : DEFAULT_CARD;
   const f = await getForecast(ids);
   const best = acc?.models[0]?.id;
   if (!f) {
