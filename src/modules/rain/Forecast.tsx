@@ -115,9 +115,6 @@ export async function Forecast() {
             </li>
           ))}
         </ul>
-        <Link href="/rain/models" className="mb-1 mt-1 inline-block text-rain underline-offset-4 hover:underline">
-          איזה מודל הכי מדויק בניר אליהו?
-        </Link>
       </details>
 
       {next.length > 0 && (
@@ -136,6 +133,18 @@ export async function Forecast() {
             );
           })}
         </div>
+      )}
+
+      {acc && (
+        <Link
+          href="/rain/models"
+          className="mt-4 flex items-center justify-between gap-3 rounded-xl bg-sky px-4 py-3 hover:bg-rain/10"
+        >
+          <span>
+            המודל המדויק ביותר אצלנו: <b>{acc.models[0].name}</b>
+          </span>
+          <span className="shrink-0 font-semibold text-rain">לדירוג ←</span>
+        </Link>
       )}
 
       <p className="mt-4 text-sm text-muted">
