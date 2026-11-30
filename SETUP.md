@@ -165,6 +165,9 @@ each model's short-range forecasts from Open-Meteo's historical-forecast API (fr
 alarms); also % of rain days detected, false alarms, mean mm error on rain days. The gauge's day window (calendar day
 or 08:00–08:00) is chosen by best fit. Recomputed daily (`unstable_cache`, tag `rain-accuracy`; failures aren't
 cached). `/api/rain/accuracy` = the same as JSON.
+2026-11-30: 11 models scored (+ ECMWF AIFS, GraphCast, GEM, JMA, KMA, CMA GRAPES; BOM ACCESS-G left out, it stopped
+updating mid-2025). A model needs ≥ 150 scored days to be ranked. The card uses the top 5 of the ranking
+(`CARD_SIZE`), or the original five (`DEFAULT_CARD`) when the ranking isn't available.
 Same day: Next.js updated 16.4.3 → 16.4.6 (security fix flagged by the build).
 
 ## 7. Gotchas (shared with the other apps)

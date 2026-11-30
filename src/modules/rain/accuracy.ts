@@ -6,6 +6,8 @@ import { unstable_cache } from "next/cache";
 import { getDays } from "@/modules/rain/data";
 import { LAT, LON, MODELS } from "@/modules/rain/forecast";
 
+const MIN_DAYS = 150; // a model needs this many scored days to be ranked
+
 const FROM = "2024-01-01";
 const WET = 1; // mm: a "rain day", for the model and for the gauge alike
 const RAIN_MONTHS = new Set([9, 10, 11, 12, 1, 2, 3, 4, 5]); // dry summer days would make every model look perfect
@@ -112,7 +114,7 @@ async function compute(): Promise<Accuracy | null> {
   let best: { w: (typeof WINDOWS)[number]; models: ModelScore[]; total: number } | null = null;
   for (const w of WINDOWS) {
     const models = MODELS.map((m) => scoreModel(m.id, m.name, dailyTotals(json.hourly!, m.id, w.start), measured, dates)).filter(
-      (s) => s.days > 30,
+      (s) => s.days >= MIN_DAYS,
     );
     const total = models.reduce((n, s) => n + s.score, 0) / Math.max(1, models.length);
     if (!best || total > best.total) best = { w, models, total };
@@ -135,7 +137,7 @@ const cached = unstable_cache(
     if (!a) throw new Error("no accuracy data");
     return a;
   },
-  ["rain-accuracy-v1"],
+  ["rain-accuracy-v2"],
   { revalidate: 86_400, tags: ["rain-accuracy"] },
 );
 

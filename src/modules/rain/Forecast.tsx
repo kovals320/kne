@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Card } from "@/modules/rain/ui";
 import { getAccuracy } from "@/modules/rain/accuracy";
 import { formatMm } from "@/modules/rain/seasons";
-import { getForecast, type ForecastDay, type Verdict } from "@/modules/rain/forecast";
+import { CARD_SIZE, DEFAULT_CARD, getForecast, type ForecastDay, type Verdict } from "@/modules/rain/forecast";
 
 const WEEKDAYS = ["ראשון", "שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת"];
 const weekday = (date: string) =>
@@ -63,7 +63,10 @@ function Blocks({ d }: { d: ForecastDay }) {
 }
 
 export async function Forecast() {
-  const [f, acc] = await Promise.all([getForecast(), getAccuracy()]);
+  // The models that forecast rain best in Nir Eliyahu (from the ranking); the default five until it's available.
+  const acc = await getAccuracy();
+  const ids = acc ? acc.models.slice(0, CARD_SIZE).map((m) => m.id) : DEFAULT_CARD;
+  const f = await getForecast(ids);
   const best = acc?.models[0]?.id;
   if (!f) {
     return (
@@ -80,7 +83,7 @@ export async function Forecast() {
     <Card>
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-lg font-bold">תחזית להיום</h2>
-        <span className="text-sm text-muted">לפי {today.counted} מודלים של חיזוי</span>
+        <span className="text-sm text-muted">לפי {today.counted} המודלים המדויקים אצלנו</span>
       </div>
 
       <p className={`mt-2 text-3xl font-bold ${v.tone}`}>{v.text}</p>

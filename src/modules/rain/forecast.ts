@@ -4,13 +4,24 @@
 export const LAT = 32.1967;
 export const LON = 34.9498;
 
+// Every model that covers Israel. All are scored on /rain/models; the daily card uses the CARD_SIZE best of them.
 export const MODELS = [
   { id: "ecmwf_ifs025", name: "אירופי (ECMWF)" },
   { id: "gfs_seamless", name: "אמריקאי (GFS)" },
   { id: "icon_seamless", name: "גרמני (ICON)" },
   { id: "meteofrance_seamless", name: "צרפתי (Météo-France)" },
   { id: "ukmo_seamless", name: "בריטי (UK Met Office)" },
+  { id: "ecmwf_aifs025_single", name: "אירופי AI (ECMWF AIFS)" },
+  { id: "gfs_graphcast025", name: "גוגל AI (GraphCast)" },
+  { id: "gem_seamless", name: "קנדי (GEM)" },
+  { id: "jma_seamless", name: "יפני (JMA)" },
+  { id: "kma_seamless", name: "קוריאני (KMA)" },
+  { id: "cma_grapes_global", name: "סיני (CMA)" },
 ] as const;
+
+export const CARD_SIZE = 5;
+// Used for the card until the ranking is available.
+export const DEFAULT_CARD = ["ecmwf_ifs025", "gfs_seamless", "icon_seamless", "meteofrance_seamless", "ukmo_seamless"];
 
 export const DAYS = 4; // today + 3
 const WET = 1; // mm in a day that counts as "this model forecasts rain"
@@ -64,12 +75,13 @@ type Raw = {
 const series = (block: Raw["daily"], v: string, model: string) =>
   (block?.[`${v}_${model}`] as (number | null)[] | undefined) ?? undefined;
 
-export function shape(raw: Raw): Forecast {
+export function shape(raw: Raw, ids: string[] = DEFAULT_CARD): Forecast {
+  const chosen = ids.map((id) => MODELS.find((m) => m.id === id)).filter((m): m is (typeof MODELS)[number] => !!m);
   const dates = (raw.daily?.time as string[] | undefined) ?? [];
   const hours = (raw.hourly?.time as string[] | undefined) ?? [];
 
   const days: ForecastDay[] = dates.map((date, i) => {
-    const models: ModelDay[] = MODELS.map((m) => {
+    const models: ModelDay[] = chosen.map((m) => {
       const mm = series(raw.daily, "precipitation_sum", m.id)?.[i];
       const prob = series(raw.daily, "precipitation_probability_max", m.id)?.[i];
       return { id: m.id, name: m.name, mm: typeof mm === "number" ? round1(mm) : null, prob: typeof prob === "number" ? prob : null };
@@ -82,7 +94,7 @@ export function shape(raw: Raw): Forecast {
     const blocks: { from: number; mm: number }[] = [];
     if (i === 0) {
       for (let from = 0; from < 24; from += 3) {
-        const perModel = MODELS.map((m) => {
+        const perModel = chosen.map((m) => {
           const h = series(raw.hourly, "precipitation", m.id);
           if (!h) return null;
           let total = 0;
@@ -117,16 +129,16 @@ export function shape(raw: Raw): Forecast {
   return { days, updated: new Date().toISOString() };
 }
 
-export async function getForecast(): Promise<Forecast | null> {
+export async function getForecast(ids: string[] = DEFAULT_CARD): Promise<Forecast | null> {
   try {
     // Local testing without network: a saved Open-Meteo answer.
     if (process.env.RAIN_FORECAST_FIXTURE) {
       const fs = await import("node:fs/promises");
-      return shape(JSON.parse(await fs.readFile(process.env.RAIN_FORECAST_FIXTURE, "utf8")));
+      return shape(JSON.parse(await fs.readFile(process.env.RAIN_FORECAST_FIXTURE, "utf8")), ids);
     }
     const res = await fetch(URL_, { next: { revalidate: 3600, tags: ["rain-forecast"] } });
     if (!res.ok) return null;
-    const f = shape(await res.json());
+    const f = shape(await res.json(), ids);
     return f.days.length ? f : null;
   } catch {
     return null;

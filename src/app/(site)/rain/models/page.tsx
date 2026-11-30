@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Card, Page } from "@/modules/rain/ui";
 import { getAccuracy } from "@/modules/rain/accuracy";
 import { formatDate, formatMm } from "@/modules/rain/seasons";
+import { CARD_SIZE } from "@/modules/rain/forecast";
 
 export const metadata = { title: "איזה מודל הכי מדויק – משקעים" };
 
@@ -35,10 +36,14 @@ export default async function ModelsPage() {
                 <h3 className="text-xl font-bold">
                   {i + 1}. {m.name}
                 </h3>
-                {i === 0 && <span className="rounded-full bg-rain px-3 py-1 text-sm font-semibold text-white">הכי מדויק</span>}
+                {i === 0 ? (
+                  <span className="shrink-0 rounded-full bg-rain px-3 py-1 text-sm font-semibold text-white">הכי מדויק</span>
+                ) : i < CARD_SIZE ? (
+                  <span className="shrink-0 rounded-full bg-sky px-3 py-1 text-sm font-semibold text-rain-deep">בתחזית היומית</span>
+                ) : null}
               </div>
               <p className="mt-2 text-4xl font-bold tabular-nums text-rain-deep">{m.score}%</p>
-              <p className="text-muted">ציון דיוק</p>
+              <p className="text-muted">ציון דיוק · נבדק על {m.days} ימים</p>
               <dl className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <div className="rounded-xl bg-sky px-3 py-2">
                   <dt className="text-sm text-muted">זיהה מראש</dt>
@@ -61,7 +66,12 @@ export default async function ModelsPage() {
           ))}
 
           <Card>
-            <h3 className="text-lg font-bold">איך מחושב ציון הדיוק</h3>
+            <h3 className="text-lg font-bold">איך זה עובד</h3>
+            <p className="mt-1">
+              {CARD_SIZE} המודלים המובילים בדירוג הם אלה שקובעים את התחזית היומית בעמוד הראשי, והדירוג מתעדכן כל יום. מודלים
+              חדשים יותר (כמו מודלי ה-AI) נבדקו על פחות ימים, כי הארכיון שלהם מתחיל מאוחר יותר.
+            </p>
+            <h3 className="mt-3 text-lg font-bold">איך מחושב ציון הדיוק</h3>
             <p className="mt-1">
               מכל הימים שבהם ירד גשם או שהמודל צפה גשם, בכמה אחוזים צדק המודל (צפה גשם וגם ירד). ימים יבשים שכולם צפו
               כיבשים לא נספרים, אחרת כל מודל היה נראה מצוין רוב השנה.
