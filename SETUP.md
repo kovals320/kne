@@ -167,7 +167,8 @@ or 08:00–08:00) is chosen by best fit. Recomputed daily (`unstable_cache`, tag
 cached). `/api/rain/accuracy` = the same as JSON.
 2026-11-30: 11 models scored (+ ECMWF AIFS, GraphCast, GEM, JMA, KMA, CMA GRAPES; BOM ACCESS-G left out, it stopped
 updating mid-2025). A model needs ≥ 150 scored days to be ranked. The card uses the top 5 of the ranking
-(`CARD_SIZE`), or the original five (`DEFAULT_CARD`) when the ranking isn't available.
+(`CARD_SIZE`) among models that have a forecast right now (GraphCast and KMA have archives but no live forecast as of
+2026-11-30), or the original five (`DEFAULT_CARD`) when the ranking isn't available.
 Same day: Next.js updated 16.4.3 → 16.4.6 (security fix flagged by the build).
 
 ## 7. Gotchas (shared with the other apps)
