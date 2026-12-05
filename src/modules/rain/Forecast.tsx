@@ -43,22 +43,30 @@ function Blocks({ d }: { d: ForecastDay }) {
   const max = Math.max(1, ...d.blocks.map((b) => b.mm));
   const now = hourNowIL();
   return (
-    <div className="mt-4">
-      <div dir="ltr" className="grid grid-cols-8 items-end gap-1.5" aria-label="כמות צפויה לפי שעות היום">
+    <figure className="mt-5">
+      <figcaption className="mb-2 text-sm font-semibold">כמה גשם צפוי בכל שעה (מ&quot;מ)</figcaption>
+      <div dir="ltr" className="grid grid-cols-8 gap-1.5" aria-label="כמות גשם צפויה במילימטרים לפי שעות היום">
         {d.blocks.map((b) => {
           const past = b.from + 3 <= now;
+          const current = b.from <= now && now < b.from + 3;
           return (
-            <div key={b.from} className={`flex flex-col items-center gap-1 ${past ? "opacity-35" : ""}`}>
-              <span className="text-xs tabular-nums text-muted">{b.mm >= 0.1 ? formatMm(b.mm) : ""}</span>
-              <div className="flex h-16 w-full items-end rounded-md bg-sky">
-                <div className="w-full rounded-md bg-rain" style={{ height: `${b.mm >= 0.1 ? Math.max(8, (b.mm / max) * 100) : 0}%` }} />
+            <div key={b.from} className={`flex flex-col items-center ${past ? "opacity-40" : ""}`}>
+              <span className="mb-1 h-5">
+                {current && <span className="rounded-full bg-rain px-1.5 py-0.5 text-[0.7rem] font-semibold text-white">עכשיו</span>}
+              </span>
+              <span className="h-4 text-xs font-semibold tabular-nums text-rain-deep">{b.mm >= 0.1 ? formatMm(b.mm) : ""}</span>
+              <div className="mt-1 flex h-16 w-full items-end border-b-2 border-line">
+                {b.mm >= 0.1 && (
+                  <div className="w-full rounded-t-md bg-rain" style={{ height: `${Math.max(8, (b.mm / max) * 100)}%` }} />
+                )}
               </div>
-              <span className="text-xs tabular-nums text-muted">{String(b.from).padStart(2, "0")}</span>
+              <span className="mt-1 whitespace-nowrap text-[0.7rem] tabular-nums tracking-tight text-muted">{b.from}:00</span>
             </div>
           );
         })}
       </div>
-    </div>
+      <p className="mt-1 text-center text-xs text-muted">שעה ביום · שעות שעברו מופיעות בהיר</p>
+    </figure>
   );
 }
 
