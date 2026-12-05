@@ -177,6 +177,9 @@ The rain home page shows only `ForecastTeaser` (today's headline, links to the t
 Leaflet + OpenStreetMap tiles): RainViewer's last 2 hours (`api.rainviewer.com/public/weather-maps.json`, colour
 scheme 2, free tiles only to zoom 7 → `maxNativeZoom: 7`), play / slider / frame time, Nir Eliyahu marked orange.
 RainViewer's free terms: personal / educational / small community use, credit with a link (in the map's attribution).
+Idea on hold (Dor, 2026-12-05): add the IMS radar (sharper over Israel) on top of RainViewer. IMS terms allow reuse
+with a visible "source: IMS" credit + a line that IMS isn't responsible; but the radar graphic files service needs a
+signed form sent to IMS (ims.gov.il/en/node/179) — Dor's call, and its georeferencing comes with the access.
 
 ## 7. Gotchas (shared with the other apps)
 
