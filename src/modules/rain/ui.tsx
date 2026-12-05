@@ -16,9 +16,9 @@ export function DropIcon({ className = "h-8 w-8" }: { className?: string }) {
 const TABS = [
   { href: "/rain", label: "עמוד ראשי", span: "col-span-2" },
   { href: "/rain/forecast", label: "תחזית", span: "col-span-2" },
-  { href: "/rain/daily", label: "נתונים יומיים", span: "col-span-2" },
+  { href: "/rain/about", label: "אודות", span: "col-span-2" },
+  { href: "/rain/daily", label: "נתונים יומיים", span: "col-span-3" },
   { href: "/rain/monthly", label: "נתונים חודשיים", span: "col-span-3" },
-  { href: "/rain/about", label: "אודות", span: "col-span-3" },
 ];
 
 // A rain page inside the app frame: section title, tabs, then the page.
