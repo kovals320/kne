@@ -89,24 +89,40 @@ export async function Forecast() {
   return (
     <Card>
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-lg font-bold">תחזית להיום</h2>
-        <span className="text-sm text-muted">
+        <h2 className="shrink-0 text-lg font-bold">תחזית להיום</h2>
+        <span className="text-end text-sm text-muted">
           לפי {today.counted} המודלים המדויקים אצלנו{acc ? ` (מתוך ${MODELS.length})` : ""}
         </span>
       </div>
 
-      <p className={`mt-2 text-3xl font-bold ${v.tone}`}>{v.text}</p>
+      {/* "צפוי גשם 7.4 מ"מ": the verdict and the expected amount (median of the models), same size */}
+      <p className={`mt-2 flex flex-wrap items-baseline gap-x-3 text-3xl font-bold ${v.tone}`}>
+        <span>{v.text}</span>
+        {today.high >= 0.2 && today.median >= 0.1 && (
+          <span>
+            <span dir="ltr" className="tabular-nums">
+              {formatMm(today.median)}
+            </span>{" "}
+            מ&quot;מ
+          </span>
+        )}
+      </p>
       {today.counted > 0 && (
-        <>
-          <p className="mt-1">
-            {today.wet} מתוך {today.counted} מודלים צופים גשם
-          </p>
+        <p className="mt-1">
+          {today.wet} מתוך {today.counted} מודלים צופים גשם
           {today.high >= 0.2 && (
-            <p className="mt-0.5 text-muted">
-              כמות צפויה: <Amount d={today} />
-            </p>
+            <>
+              {" "}
+              <span className="whitespace-nowrap">
+                (
+                <span dir="ltr" className="tabular-nums">
+                  {today.low === today.high ? formatMm(today.high) : `${formatMm(today.low)}–${formatMm(today.high)}`}
+                </span>{" "}
+                מ&quot;מ)
+              </span>
+            </>
           )}
-        </>
+        </p>
       )}
 
       {today.high >= 0.2 && <Blocks d={today} />}
