@@ -70,3 +70,16 @@ body {
 
 /* A phone turned sideways: media players drop their bars and fill the screen. */
 @custom-variant phone-landscape (@media (orientation: landscape) and (max-height: 540px));
+
+/* Rain radar map: the Nir Eliyahu label */
+.leaflet-tooltip.nir-label {
+  font-family: var(--font-sans);
+  font-weight: 700;
+  font-size: 0.85rem;
+  direction: rtl;
+  padding: 2px 8px;
+  border-radius: 9999px;
+}
+.leaflet-container {
+  font-family: var(--font-sans);
+}
