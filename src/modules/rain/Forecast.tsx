@@ -65,7 +65,6 @@ function Blocks({ d }: { d: ForecastDay }) {
           );
         })}
       </div>
-      <p className="mt-1 text-center text-xs text-muted">שעה ביום · שעות שעברו מופיעות בהיר</p>
     </figure>
   );
 }
