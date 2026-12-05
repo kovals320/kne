@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Forecast } from "@/modules/rain/Forecast";
-import { RadarMap } from "@/modules/rain/RadarMap";
+import { ForecastTeaser } from "@/modules/rain/Forecast";
 import { Card, DropIcon, Page } from "@/modules/rain/ui";
 import { Hero } from "@/modules/rain/Hero";
 import { getDays } from "@/modules/rain/data";
@@ -68,17 +67,9 @@ export default async function Home() {
         averageSeason={sum.average}
       />
 
-      <Suspense fallback={<Card className="h-40 animate-pulse">{null}</Card>}>
-        <Forecast />
+      <Suspense fallback={<Card className="h-24 animate-pulse">{null}</Card>}>
+        <ForecastTeaser />
       </Suspense>
-
-      <Card>
-        <div className="mb-3 flex items-baseline justify-between gap-3">
-          <h2 className="shrink-0 text-lg font-bold">מכ&quot;ם גשם</h2>
-          <span className="text-end text-sm text-muted">השעתיים האחרונות · ניר אליהו מסומנת בכתום</span>
-        </div>
-        <RadarMap />
-      </Card>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Stat

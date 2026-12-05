@@ -171,6 +171,13 @@ updating mid-2025). A model needs ≥ 150 scored days to be ranked. The card use
 2026-11-30), or the original five (`DEFAULT_CARD`) when the ranking isn't available.
 Same day: Next.js updated 16.4.3 → 16.4.6 (security fix flagged by the build).
 
+**2026-12-05: forecast tab + rain radar.** Rain tabs now: עמוד ראשי · תחזית · נתונים יומיים · נתונים חודשיים · אודות
+(phones: 3 + 2). `/rain/forecast` = the full forecast card + the radar card; `/rain/models` counts as the forecast tab.
+The rain home page shows only `ForecastTeaser` (today's headline, links to the tab). Radar = `RadarMap.tsx` (client,
+Leaflet + OpenStreetMap tiles): RainViewer's last 2 hours (`api.rainviewer.com/public/weather-maps.json`, colour
+scheme 2, free tiles only to zoom 7 → `maxNativeZoom: 7`), play / slider / frame time, Nir Eliyahu marked orange.
+RainViewer's free terms: personal / educational / small community use, credit with a link (in the map's attribution).
+
 ## 7. Gotchas (shared with the other apps)
 
 - Supabase `home` prefixes in use: `home_`, `sport_`, `sec_`, `shirim3_`, `media_`, `kmedia_`, `rain_`, `rnb_`, `kne_`.

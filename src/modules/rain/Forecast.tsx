@@ -69,11 +69,59 @@ function Blocks({ d }: { d: ForecastDay }) {
   );
 }
 
-export async function Forecast() {
-  // The models that forecast rain best in Nir Eliyahu (from the ranking); the default five until it's available.
+// The models that forecast rain best in Nir Eliyahu (from the ranking); the default five until it's available.
+async function load() {
   const acc = await getAccuracy();
-  const ids = acc ? acc.models.map((m) => m.id) : DEFAULT_CARD;
-  const f = await getForecast(ids);
+  const f = await getForecast(acc ? acc.models.map((m) => m.id) : DEFAULT_CARD);
+  return { acc, f };
+}
+
+// "צפוי גשם 7.4 מ"מ": the verdict and the expected amount (median of the models), same size.
+function Headline({ d, size = "text-3xl" }: { d: ForecastDay; size?: string }) {
+  const v = VERDICT[d.verdict];
+  return (
+    <p className={`flex flex-wrap items-baseline gap-x-3 font-bold ${size} ${v.tone}`}>
+      <span>{v.text}</span>
+      {d.high >= 0.2 && d.median >= 0.1 && (
+        <span>
+          <span dir="ltr" className="tabular-nums">
+            {formatMm(d.median)}
+          </span>{" "}
+          מ&quot;מ
+        </span>
+      )}
+    </p>
+  );
+}
+
+// Short version for the rain home page: today's headline, linking to the forecast tab.
+export async function ForecastTeaser() {
+  const { f } = await load();
+  if (!f) return null;
+  const today = f.days[0];
+  return (
+    <Link
+      href="/rain/forecast"
+      className="block rounded-2xl border border-line bg-card px-5 py-4 shadow-sm transition-colors hover:bg-sky/50"
+    >
+      <span className="flex items-baseline justify-between gap-3">
+        <span className="font-semibold text-muted">תחזית להיום</span>
+        <span className="shrink-0 font-semibold text-rain">לתחזית ולמכ&quot;ם ←</span>
+      </span>
+      <span className="mt-1 block">
+        <Headline d={today} size="text-2xl" />
+      </span>
+      {today.counted > 0 && (
+        <span className="mt-0.5 block text-muted">
+          {today.wet} מתוך {today.counted} מודלים צופים גשם
+        </span>
+      )}
+    </Link>
+  );
+}
+
+export async function Forecast() {
+  const { acc, f } = await load();
   const best = acc?.models[0]?.id;
   if (!f) {
     return (
@@ -95,18 +143,9 @@ export async function Forecast() {
         </span>
       </div>
 
-      {/* "צפוי גשם 7.4 מ"מ": the verdict and the expected amount (median of the models), same size */}
-      <p className={`mt-2 flex flex-wrap items-baseline gap-x-3 text-3xl font-bold ${v.tone}`}>
-        <span>{v.text}</span>
-        {today.high >= 0.2 && today.median >= 0.1 && (
-          <span>
-            <span dir="ltr" className="tabular-nums">
-              {formatMm(today.median)}
-            </span>{" "}
-            מ&quot;מ
-          </span>
-        )}
-      </p>
+      <div className="mt-2">
+        <Headline d={today} />
+      </div>
       {today.counted > 0 && (
         <p className="mt-1">
           {today.wet} מתוך {today.counted} מודלים צופים גשם

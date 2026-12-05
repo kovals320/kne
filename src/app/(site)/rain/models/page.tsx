@@ -89,8 +89,8 @@ export default async function ModelsPage() {
         </>
       )}
 
-      <Link href="/rain" className="self-start text-rain underline-offset-4 hover:underline">
-        חזרה לעמוד הראשי
+      <Link href="/rain/forecast" className="self-start text-rain underline-offset-4 hover:underline">
+        חזרה לתחזית
       </Link>
     </Page>
   );

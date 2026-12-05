@@ -12,11 +12,13 @@ export function DropIcon({ className = "h-8 w-8" }: { className?: string }) {
 }
 
 // The rain section's own tabs (same order as the old rain site). Charts are turned off for now.
+// On phones: 3 tabs in the first row, 2 wider ones in the second (span = sixths of the row).
 const TABS = [
-  { href: "/rain", label: "עמוד ראשי" },
-  { href: "/rain/about", label: "אודות" },
-  { href: "/rain/daily", label: "נתונים יומיים" },
-  { href: "/rain/monthly", label: "נתונים חודשיים" },
+  { href: "/rain", label: "עמוד ראשי", span: "col-span-2" },
+  { href: "/rain/forecast", label: "תחזית", span: "col-span-2" },
+  { href: "/rain/daily", label: "נתונים יומיים", span: "col-span-2" },
+  { href: "/rain/monthly", label: "נתונים חודשיים", span: "col-span-3" },
+  { href: "/rain/about", label: "אודות", span: "col-span-3" },
 ];
 
 // A rain page inside the app frame: section title, tabs, then the page.
@@ -44,15 +46,16 @@ export async function Page({ active, children }: { active: string; children: Rea
             </Link>
           )}
         </div>
-        <nav aria-label="משקעים" className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+        <nav aria-label="משקעים" className="mt-4 grid grid-cols-6 gap-2 sm:grid-cols-5 sm:gap-3">
           {TABS.map((t) => {
-            const on = t.href === active;
+            // the model ranking belongs to the forecast tab
+            const on = t.href === active || (t.href === "/rain/forecast" && active === "/rain/models");
             return (
               <Link
                 key={t.href}
                 href={t.href}
                 aria-current={on ? "page" : undefined}
-                className={`rounded-2xl px-3 py-3 text-center text-lg font-semibold transition-colors ${
+                className={`${t.span} flex items-center justify-center rounded-2xl px-2 py-3 text-center text-base font-semibold leading-tight transition-colors sm:col-span-1 sm:px-3 sm:text-lg ${
                   on ? "bg-rain text-white shadow-sm" : "bg-sky text-ink hover:bg-rain/10"
                 }`}
               >
